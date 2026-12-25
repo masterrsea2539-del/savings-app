@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบเก็บออม</title>
+<meta name="theme-color" content="#FFFDF8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#FAF5EA;font-family:system-ui,sans-serif;color:#4A3E31}
+body{display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+iframe{flex:1;width:100%;border:0}
+#bar{display:none;gap:10px;align-items:center;justify-content:center;padding:8px;background:#FBEFD0;font-size:14px}
+button{font:inherit;border:0;border-radius:10px;padding:8px 16px;background:#E8B04A;color:#3F3120}
+</style>
+</head>
+<body>
+<div id="bar">ติดตั้งระบบเก็บออมไว้บนหน้าจอ <button id="btn">ติดตั้งแอป</button></div>
+<iframe id="app" title="ระบบเก็บออม"></iframe>
+<script>
+// วางลิงก์ Web app ของคุณ (ลงท้าย /exec) ตรงนี้
+const APP_URL = 'https://script.google.com/macros/s/AKfycbwIEBqe1LsHbEK32mMFMbRKA73hYFC1hSjWKmKs1mUrL16AGiSThd_1tOba3h4he1Gu/exec';
+const frame = document.getElementById('app');
+if (APP_URL.startsWith('https://')) frame.src = APP_URL;
+else frame.srcdoc = '<p style="font-family:sans-serif;padding:20px">ยังไม่ได้ใส่ลิงก์ /exec ในไฟล์ index.html</p>';
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+let prompt_;
+const bar = document.getElementById('bar');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; bar.style.display = 'flex'; });
+document.getElementById('btn').onclick = async () => { if (!prompt_) return; prompt_.prompt(); await prompt_.userChoice; bar.style.display = 'none'; };
+addEventListener('appinstalled', () => bar.style.display = 'none');
+</script>
+</body>
+</html>
